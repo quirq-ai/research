@@ -6,7 +6,8 @@ quirq runs open-weight LLMs on its own GPU machine. Before anyone builds on
 that API, they need to know what it can carry: how fast one person gets an
 answer, how many people can use it at once, what happens past that, and how
 long prompts change the wait. This topic answers that for one machine and one
-model, with every number traceable to a raw benchmark result.
+model, and two models compared, with every number traceable to a raw benchmark
+result.
 
 ## Research questions
 
@@ -16,6 +17,8 @@ model, with every number traceable to a raw benchmark result.
 3. How do time to first token and writing speed change with prompt length,
    from 1K up to 1M tokens?
 4. What limits the number of requests processed at once?
+5. How do Qwen4-35B-A3B and gpt-oss-120b compare on the same test, and which
+   suits which workload?
 
 ## Research action
 
@@ -32,16 +35,16 @@ a report and a one-pager.
 
 **In scope:**
 
-- Speed, latency and capacity of Qwen4-35B-A3B, BF16, thinking off, on one
-  RTX PRO 6000, with the vLLM settings in the benchmark repo.
+- Speed, latency and capacity of Qwen4-35B-A3B (BF16, thinking off) and
+  gpt-oss-120b (MXFP4, reasoning effort low) on one RTX PRO 6000, with the
+  vLLM settings in the benchmark repo.
 - The reason for the cap on requests processed at once, as far as vLLM's
   own log and the samples show it.
 
 **Out of scope:**
 
 - Answer quality and intelligence benchmarks (a later topic).
-- Other models (gpt-oss-120b is set up but not benchmarked here), other GPUs
-  and other serving engines.
+- Other models, other GPUs and other serving engines.
 - Tuning the server to raise the cap; recorded as an open question.
 
 ## Done when
@@ -60,4 +63,5 @@ folders and no others.
 - [x] app: `output/app/`
 
 Requested by: suraj, on 2026-12-07 (a dashboard of all results, plus a
-report and a one-pager; replaces the earlier topics on the hub).
+report and a one-pager; replaces the earlier topics on the hub). The same test on gpt-oss-120b,
+with its report, was requested by suraj the same day.

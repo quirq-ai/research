@@ -154,7 +154,7 @@ A new topic appears on the hub after its next push, with no Vercel changes.
 <!-- topics:start -->
 | Topic | Status | Summary | Outputs |
 |---|---|---|---|
-| [llm-serving](llm-serving/) | Published | How fast, and for how many people at once, one RTX PRO 6000 serves Qwen4-35B-A3B with vLLM: speed per user, total throughput, time to first token, prompt length up to 1M tokens, and where the capacity limit comes from. | onepager, report, app |
+| [llm-serving](llm-serving/) | Published | How fast, and for how many people at once, one RTX PRO 6000 serves Qwen4-35B-A3B and gpt-oss-120b with vLLM: speed per user, total throughput, time to first token, prompt length, and where each model's capacity limit comes from. | onepager, report, app |
 <!-- topics:end -->
 
 This table is generated from each topic's README (status, first
