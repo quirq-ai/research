@@ -1,0 +1,63 @@
+# Goal: llm-serving
+
+## Purpose
+
+quirq runs open-weight LLMs on its own GPU machine. Before anyone builds on
+that API, they need to know what it can carry: how fast one person gets an
+answer, how many people can use it at once, what happens past that, and how
+long prompts change the wait. This topic answers that for one machine and one
+model, with every number traceable to a raw benchmark result.
+
+## Research questions
+
+1. How fast does one user get tokens, and how soon does the answer start?
+2. How many requests does the server process at once, and what happens to
+   speed and waiting time as more people send requests at the same moment?
+3. How do time to first token and writing speed change with prompt length,
+   from 1K up to 1M tokens?
+4. What limits the number of requests processed at once?
+
+## Research action
+
+Serve Qwen4-35B-A3B (BF16) with vLLM on one NVIDIA RTX PRO 6000 Blackwell
+(96 GB) and load it with `vllm bench serve` in three tests: real ShareGPT
+conversations at 1 to 512 simultaneous users; one user with exact-length
+prompts of 1K to 1M tokens; and 32K-token prompts at 1 to 128 users. Sample
+the server's running and waiting requests and KV-cache use every second.
+Every step uses a fresh random seed, so nothing is served from the prefix
+cache. Publish the scripts and raw results, and present them as a dashboard,
+a report and a one-pager.
+
+## Scope
+
+**In scope:**
+
+- Speed, latency and capacity of Qwen4-35B-A3B, BF16, thinking off, on one
+  RTX PRO 6000, with the vLLM settings in the benchmark repo.
+- The reason for the cap on requests processed at once, as far as vLLM's
+  own log and the samples show it.
+
+**Out of scope:**
+
+- Answer quality and intelligence benchmarks (a later topic).
+- Other models (gpt-oss-120b is set up but not benchmarked here), other GPUs
+  and other serving engines.
+- Tuning the server to raise the cap; recorded as an open question.
+
+## Done when
+
+- Every number in the outputs links to a raw result file at a recorded commit.
+- The dashboard draws from the same summary CSVs the benchmark produced.
+
+## Requested outputs
+
+Tick only the formats the requester asked for. Agents publish into these
+folders and no others.
+
+- [x] onepager: `output/onepager/`
+- [ ] slide: `output/slide/`
+- [x] report: `output/report/`
+- [x] app: `output/app/`
+
+Requested by: suraj, on 2026-12-07 (a dashboard of all results, plus a
+report and a one-pager; replaces the earlier topics on the hub).

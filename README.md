@@ -110,9 +110,10 @@ renders the topic's `README.md`, `GOAL.md` and the files in
 `output/onepager/`, `output/slide/` and `output/report/` into a small site
 (Markdown becomes HTML pages, other files such as PDFs are copied as-is). It
 also adds each app in `output/app/<name>/` that has a built `dist/`, at
-`output/app/<name>/` with an App link in the menu. For example `infra` lists
-`infra-map` (a Vite app, and its own workspace) as a devDependency, so
-Turborepo builds the app first and the hub shows the map next to the reports.
+`output/app/<name>/` with an App link in the menu. For example `llm-serving` lists
+`llm-benchmark-dashboard` (its own workspace) as a devDependency, so
+Turborepo builds the app first and the hub shows the dashboard next to the
+reports.
 
 To present a topic another way, change the scripts in its `package.json`.
 Any tool works as long as the build ends with a static site in `dist/`.
@@ -153,12 +154,7 @@ A new topic appears on the hub after its next push, with no Vercel changes.
 <!-- topics:start -->
 | Topic | Status | Summary | Outputs |
 |---|---|---|---|
-| [claude](claude/) | Published | suraj's research on Claude Code: what a session is made of, where its state lives, how a host drives it, and what an agent OS should own around it. | onepager, report, app |
-| [design](design/) | Published | Which design system, principles and tokens quirq should use across its product UI, docs and research hub. | onepager, report |
-| [engineering](engineering/) | Researching | How quirq engineers build software: how the repos fit together, how changes are tested and reviewed, and how AI agents take part. | None yet |
-| [infra](infra/) | Published | How quirq infra (qq), the build, test and land system behind the quirq repos, fits together across its 13 public repos. | onepager, slide, report, app |
-| [marketing](marketing/) | Proposed | One sentence: what this topic is about. | None yet |
-| [product](product/) | Proposed | One sentence: what this topic is about. | None yet |
+| [llm-serving](llm-serving/) | Published | How fast, and for how many people at once, one RTX PRO 6000 serves Qwen4-35B-A3B with vLLM: speed per user, total throughput, time to first token, prompt length up to 1M tokens, and where the capacity limit comes from. | onepager, report, app |
 <!-- topics:end -->
 
 This table is generated from each topic's README (status, first
