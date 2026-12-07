@@ -100,7 +100,7 @@ first paragraph and status from `<slug>/README.md`.
 - An app in `output/app/<name>/` is added too once it is built: make the app
   its own workspace whose build writes `dist/` with relative asset paths, and
   list it as a devDependency in `<slug>/package.json`. See
-  `infra/package.json`.
+  `llm-serving/package.json`.
 - If the topic should present itself another way, change the `build` and
   `dev` scripts in `<slug>/package.json`.
 - Run `npm run dev` from the repo root and check the topic on the hub at
