@@ -45,10 +45,12 @@ a report and a one-pager.
   2,048 and long documents up to 256 users.
 - The reason for the cap on requests processed at once, as far as vLLM's
   own log and the samples show it.
+- Answer quality of all eight on a 2,000-question MMLU-Pro sample, thinking
+  off, served by the same setup (added 2026-12-08).
 
 **Out of scope:**
 
-- Answer quality and intelligence benchmarks (a later topic).
+- Other quality benchmarks (coding, instruction following) and thinking-on runs.
 - Other models, other GPUs and other serving engines.
 - Tuning the server to raise the cap; recorded as an open question.
 
