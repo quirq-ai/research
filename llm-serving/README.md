@@ -1,16 +1,17 @@
 # LLM serving
 
-How fast, and for how many people at once, one RTX PRO 6000 serves
-Qwen4-35B-A3B and gpt-oss-120b with vLLM: speed per user, total throughput,
-time to first token, prompt length, and where each model's capacity limit
-comes from.
+How fast, and for how many people at once, one RTX PRO 6000 serves eight
+open-weight models with vLLM: speed per user, total throughput, time to first
+token, prompt length, and where each model's capacity limit comes from. Two
+large models (Qwen4-35B-A3B, gpt-oss-120b) and six smaller ones picked for
+voice and chat assistants.
 
 | | |
 |---|---|
 | Status | Published |
 | Owner | suraj |
 | Started | 2026-12-07 |
-| Last updated | 2026-12-07 |
+| Last updated | 2026-12-08 |
 
 Status is one of: Proposed, Researching, Published, Paused, Archived.
 
@@ -31,6 +32,13 @@ with prompts of 1K tokens up to each model's limit, and 32K-token documents at 1
 Every step used a fresh random seed, so no step was served from cache. The
 setup, scripts and every raw result are in
 [llm-server-rtx-pro-6000](https://github.com/quirq-gates/llm-server-rtx-pro-6000/tree/3316529cc7ddd4378029a3258da31a3a4a20bd6f).
+On 2026-12-08 the same tests ran on six smaller models, one at a time with
+nothing else on the GPU, going further: up to 2,048 users and 256 long-document
+users. They are PhoneLLM Mini Alpha 2 (FP8), Qwen3.5-4B and Qwen3.5-9B (BF16),
+gpt-oss-20b (MXFP4), Gemma-4-26B-A4B (BF16) and Qwen3.6-35B-A3B (FP8), each
+served from its model card's vLLM recipe with thinking off (gpt-oss-20b:
+reasoning effort low) and no speculative decoding. Their serving configs are in
+[services/](https://github.com/quirq-gates/llm-server-rtx-pro-6000/tree/f6bd78620128cca0b7cdb21774bcf4b00d762247/services).
 Purpose and research action live in [GOAL.md](GOAL.md).
 
 ## Research and findings so far
@@ -116,6 +124,61 @@ because the model accepts at most 131,072.
   prompts up to 1M against 131K tokens. Source: the two users.csv and
   longdocs.csv files linked above. Verified: 2026-12-07.
 
+### The six smaller models
+
+All numbers in this section are from the runs of 2026-12-08, at benchmark repo
+commit `f6bd786`; each run's folder is named in its first source link.
+
+- **gpt-oss-20b is the fastest for one user and carries the most load: 255
+  tokens/s alone with the first token after 25 ms, and 13,249 tokens/s in total
+  at 2,048 users, with 2,014 requests running at once and the cache only 33%
+  full.** Requests still waited to start (median 2.5 s at 1,024 users, 7.6 s
+  at 2,048), most likely because vLLM reads at most 8,192 prompt tokens per
+  step. Source: [summary/users.csv](https://github.com/quirq-gates/llm-server-rtx-pro-6000/blob/f6bd78620128cca0b7cdb21774bcf4b00d762247/benchmarks/perf/results/gpt-oss-20b/20261208-050209/summary/users.csv) (run `20261208-050209`), rows 1 and 1,024-2,048. Verified: 2026-12-08.
+- **PhoneLLM Mini Alpha 2 is second for one user (237 tokens/s, 23 ms) and
+  keeps its writing speed on long prompts: 239 tokens/s at 1K tokens and 206 at
+  262K.** It works on at most about 794 short chats at once (cache 99.9% full)
+  and reaches 6,336 tokens/s in total. Source: [summary/users.csv](https://github.com/quirq-gates/llm-server-rtx-pro-6000/blob/f6bd78620128cca0b7cdb21774bcf4b00d762247/benchmarks/perf/results/phonellm-mini-alpha-2/20261208-081304/summary/users.csv) (run `20261208-081304`),
+  [summary/context.csv](https://github.com/quirq-gates/llm-server-rtx-pro-6000/blob/f6bd78620128cca0b7cdb21774bcf4b00d762247/benchmarks/perf/results/phonellm-mini-alpha-2/20261208-081304/summary/context.csv). Verified: 2026-12-08.
+- **PhoneLLM Mini Alpha 2 holds the most 32K-token documents at once, 104,
+  although its cache was only 52% full there; the logs do not show what holds
+  it at 104.** gpt-oss-20b holds 81, Qwen3.5-4B 63, Qwen3.6-35B-A3B 58,
+  Qwen3.5-9B 55 and Gemma-4-26B-A4B 27, each with its cache full. Source: the
+  `peak_running` and `peak_kv_cache_pct` columns of each run's
+  summary/longdocs.csv, e.g. [summary/longdocs.csv](https://github.com/quirq-gates/llm-server-rtx-pro-6000/blob/f6bd78620128cca0b7cdb21774bcf4b00d762247/benchmarks/perf/results/phonellm-mini-alpha-2/20261208-081304/summary/longdocs.csv). Verified: 2026-12-08.
+- **The hybrid Qwen models (linear plus full attention) and Gemma hit a cap
+  well before 2,048 users: Qwen3.5-4B at about 940 requests at once,
+  Qwen3.5-9B at about 820, Gemma-4-26B-A4B at about 507 and Qwen3.6-35B-A3B at
+  about 500, each with the cache at 99.9-100%.** Past the cap the median wait
+  for the first token at 2,048 users is 36 s, 51 s, 75 s and 64 s. Source:
+  [summary/users.csv](https://github.com/quirq-gates/llm-server-rtx-pro-6000/blob/f6bd78620128cca0b7cdb21774bcf4b00d762247/benchmarks/perf/results/qwen3.5-4b/20261208-090214/summary/users.csv), [summary/users.csv](https://github.com/quirq-gates/llm-server-rtx-pro-6000/blob/f6bd78620128cca0b7cdb21774bcf4b00d762247/benchmarks/perf/results/qwen3.5-9b/20261208-035329/summary/users.csv), [summary/users.csv](https://github.com/quirq-gates/llm-server-rtx-pro-6000/blob/f6bd78620128cca0b7cdb21774bcf4b00d762247/benchmarks/perf/results/gemma-4-26b-a4b/20261208-054736/summary/users.csv), [summary/users.csv](https://github.com/quirq-gates/llm-server-rtx-pro-6000/blob/f6bd78620128cca0b7cdb21774bcf4b00d762247/benchmarks/perf/results/qwen3.6-35b-a3b-fp8/20261208-070540/summary/users.csv). Verified: 2026-12-08.
+- **Qwen3.6-35B-A3B's cache reads full at about 500 short chats, far sooner
+  than its 2.1M tokens would suggest; most likely each request also keeps a
+  fixed-size state for the linear-attention layers.** This is an inference
+  from the cache size in server-kv-cache.log and the samples, not a measured
+  breakdown. Source: [server-kv-cache.log](https://github.com/quirq-gates/llm-server-rtx-pro-6000/blob/f6bd78620128cca0b7cdb21774bcf4b00d762247/benchmarks/perf/results/qwen3.6-35b-a3b-fp8/20261208-070540/server-kv-cache.log),
+  [summary/users.csv](https://github.com/quirq-gates/llm-server-rtx-pro-6000/blob/f6bd78620128cca0b7cdb21774bcf4b00d762247/benchmarks/perf/results/qwen3.6-35b-a3b-fp8/20261208-070540/summary/users.csv). Verified: 2026-12-08.
+- **Single-user speed: gpt-oss-20b 255 tokens/s, PhoneLLM Mini 237,
+  Qwen3.6-35B-A3B 210, Qwen3.5-4B 145, Gemma-4-26B-A4B 135, Qwen3.5-9B 85.**
+  First token after 15 to 26 ms for all six. Source: row 1 of each run's
+  summary/users.csv. Verified: 2026-12-08.
+- **No request failed in any of the six runs.** Two first runs (PhoneLLM Mini,
+  Qwen3.5-4B) lost their 1,024- and 2,048-user steps to the benchmark client's
+  open-file limit, not to the server; they were re-run with the limit raised
+  and are not published. Source: the `failed` columns of each run's summary
+  CSVs; [benchmarks/perf/README.md](https://github.com/quirq-gates/llm-server-rtx-pro-6000/blob/f6bd78620128cca0b7cdb21774bcf4b00d762247/benchmarks/perf/README.md). Verified: 2026-12-08.
+
+### All eight compared
+
+- **On the leaderboard gpt-oss-20b ranks first for every use case (balanced
+  90, voice 90, support 89, long-context analysis 91, batch 96), followed by
+  PhoneLLM Mini Alpha 2 and Qwen3.5-4B.** The two large models rank last or
+  near it: Qwen4-35B-A3B is held back by its cap of 39 requests at once,
+  gpt-oss-120b by holding only 11 long documents. Scores are relative to the
+  best run on the board and computed only on the steps every run has (up to
+  512 users and 128 long-document users). Source: `src/scoring.js` and
+  `runs/` in [the app](output/app/llm-benchmark-dashboard/). Verified: 2026-12-08.
+
 ### Open questions
 
 - Which vLLM settings (prefix caching, block size, cache memory share) raise
@@ -126,6 +189,15 @@ because the model accepts at most 131,072.
   (`--gpu-memory-utilization` above 0.90).
 - How the two compare with reasoning switched to the same footing; gpt-oss
   cannot turn reasoning off.
+- Whether a larger `max_num_batched_tokens` (8,192 now) cuts the wait for the
+  first token on gpt-oss-20b at 1,024 users and above, where the cache is far
+  from full.
+- What holds PhoneLLM Mini Alpha 2 at 104 long documents with its cache half
+  full.
+- How the two large models do at 1,024 and 2,048 users, which they were not
+  tested at; until then the scores stop at 512.
+- Speculative decoding (MTP) for the Qwen3.5/3.6 models, which their model
+  cards recommend and which was off here.
 
 ## Status and progress
 

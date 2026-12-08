@@ -19,6 +19,8 @@ result.
 4. What limits the number of requests processed at once?
 5. How do Qwen4-35B-A3B and gpt-oss-120b compare on the same test, and which
    suits which workload?
+6. Which smaller model (up to about 35B total) serves a voice or chat
+   assistant best on the same machine, tested up to 2,048 users?
 
 ## Research action
 
@@ -38,6 +40,9 @@ a report and a one-pager.
 - Speed, latency and capacity of Qwen4-35B-A3B (BF16, thinking off) and
   gpt-oss-120b (MXFP4, reasoning effort low) on one RTX PRO 6000, with the
   vLLM settings in the benchmark repo.
+- The same for six smaller models (PhoneLLM Mini Alpha 2, Qwen3.5-4B,
+  Qwen3.5-9B, gpt-oss-20b, Gemma-4-26B-A4B, Qwen3.6-35B-A3B), with users up to
+  2,048 and long documents up to 256 users.
 - The reason for the cap on requests processed at once, as far as vLLM's
   own log and the samples show it.
 
