@@ -2,7 +2,8 @@
 
 How fast, and for how many people at once, one RTX PRO 6000 serves eight
 open-weight models with vLLM: speed per user, total throughput, time to first
-token, prompt length, and where each model's capacity limit comes from. Two
+token, prompt length, and where each model's capacity limit comes from; and how
+well each answers, on a 2,000-question MMLU-Pro sample. Two
 large models (Qwen4-35B-A3B, gpt-oss-120b) and six smaller ones picked for
 voice and chat assistants.
 
@@ -15,7 +16,7 @@ voice and chat assistants.
 
 Status is one of: Proposed, Researching, Published, Paused, Archived.
 
-**See it: [the leaderboard](output/app/llm-benchmark-dashboard/)** (also live
+**See it: [bench, the leaderboard](output/app/llm-benchmark-dashboard/)** (also live
 on its own at [llm-benchmark-dashboard-roan.vercel.app](https://llm-benchmark-dashboard-roan.vercel.app/), from
 [quirq-ai/llm-benchmark-dashboard](https://github.com/quirq-ai/llm-benchmark-dashboard)).
 
@@ -178,13 +179,46 @@ commit `f6bd786`; each run's folder is named in its first source link.
   best run on the board and computed only on the steps every run has (up to
   512 users and 128 long-document users). Source: `src/scoring.js` and
   `runs/` in [the app](output/app/llm-benchmark-dashboard/). Verified: 2026-12-08.
+  With quality counted as a fifth category (below), gpt-oss-20b still ranks
+  first for every use case (balanced 88).
+
+### Answer quality (MMLU-Pro)
+
+Every model answered the same 2,000 MMLU-Pro questions (10 options, 14
+subjects, sampled in proportion from the 12,032-question test set), served by
+the same vLLM setup as the speed tests, with thinking off (gpt-oss: reasoning
+effort low), the official zero-shot chain-of-thought prompt, greedy decoding
+and up to 8,192 tokens per answer. Each 95% range is about ±2 points.
+
+- **Qwen3.6-35B-A3B answers best: 85.9% (84.3–87.3%), then Gemma-4-26B-A4B
+  83.6%, Qwen4-35B-A3B 81.6% and Qwen3.5-9B 81.3%; the last two cannot be told
+  apart.** gpt-oss-120b scores 77.2%, Qwen3.5-4B 76.1%, gpt-oss-20b 69.5% and
+  PhoneLLM Mini Alpha 2 60.8%. Source: each model's `summary.json` under
+  [benchmarks/quality/results](https://github.com/quirq-gates/llm-server-rtx-pro-6000/tree/6ef824735a8fb4c40ca5b1910c906d8e66222afb/benchmarks/quality/results). Verified: 2026-12-08.
+- **The fastest servers answer worst, and the best answerers serve slowest.**
+  gpt-oss-20b leads every serving preset but is seventh on quality; Qwen3.6-35B-A3B
+  is first on quality and fourth on serving. Models no other model beats on
+  both: Qwen3.6-35B-A3B, Qwen3.5-4B and gpt-oss-20b. Source: the Quality page
+  of [the app](output/app/llm-benchmark-dashboard/). Verified: 2026-12-08.
+- **Qwen3.5 and Qwen3.6 reason at length even with thinking off: 1,350 to
+  1,600 tokens per answer, against 650 for Qwen4, 740 for Gemma, 360 to 370 for
+  gpt-oss and 200 for PhoneLLM Mini.** That makes each of their answers several
+  times slower and costlier. 128 of 2,000 Qwen3.5-4B answers ran out of the 8,192-token budget (mostly long
+  engineering and physics working, rarely loops) and count as wrong unless a
+  letter could still be read. Source: `output_tokens_mean` and `truncated` in
+  each `summary.json`. Verified: 2026-12-08.
+- **Law is the hardest subject for every model (34% to 70%) and math among the
+  easiest (74% to 95%).** Subjects have 63 to 225 questions, so their ranges
+  are wide (about ±8 points at 120 questions). Source: each model's
+  `subjects.csv`. Verified: 2026-12-08.
 
 ### Open questions
 
 - Which vLLM settings (prefix caching, block size, cache memory share) raise
   the cap of 39, and what that costs in single-user speed.
-- Answer quality: speed is measured here; intelligence benchmarks are a
-  later topic.
+- How the models rank on other quality tests (coding, instruction following,
+  long answers), and with thinking on; only MMLU-Pro with thinking off is
+  measured here.
 - How many long documents gpt-oss-120b holds with a larger cache
   (`--gpu-memory-utilization` above 0.90).
 - How the two compare with reasoning switched to the same footing; gpt-oss
@@ -211,7 +245,7 @@ commit `f6bd786`; each run's folder is named in its first source link.
 
 | Format | File | Date | Notes |
 |---|---|---|---|
-| app | [output/app/llm-benchmark-dashboard/](output/app/llm-benchmark-dashboard/) | 2026-12-08 | Leaderboard of every stored run, scored against the best on the board: use-case presets with adjustable weights and targets, per-model detail, side-by-side compare, all runs, and an interactive explanation of the tests and scores. |
+| app | [output/app/llm-benchmark-dashboard/](output/app/llm-benchmark-dashboard/) | 2026-12-08 | bench: leaderboard of every stored run, scored against the best on the board, with MMLU-Pro quality (ranking, speed vs quality, subjects, answer browser): use-case presets with adjustable weights and targets, per-model detail, side-by-side compare, all runs, and an interactive explanation of the tests and scores. |
 | onepager | [output/onepager/2026-12-07-qwen4-serving-capacity.md](output/onepager/2026-12-07-qwen4-serving-capacity.md) | 2026-12-07 | The answer in one page: speed, capacity, the cap and what it means for users. |
 | onepager | [output/onepager/2026-12-07-qwen4-vs-gpt-oss.md](output/onepager/2026-12-07-qwen4-vs-gpt-oss.md) | 2026-12-07 | Which model serves more people, which handles long documents, and when to use each. |
 | report | [output/report/2026-12-07-qwen4-serving-benchmark.md](output/report/2026-12-07-qwen4-serving-benchmark.md) | 2026-12-07 | Setup, method, every result, why the cap exists, limits and how to reproduce. Figure in [output/report/2026-12-07-qwen4-serving-benchmark/](output/report/2026-12-07-qwen4-serving-benchmark/). |
