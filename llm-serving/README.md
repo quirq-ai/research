@@ -14,7 +14,7 @@ comes from.
 
 Status is one of: Proposed, Researching, Published, Paused, Archived.
 
-**See it: [the dashboard](output/app/llm-benchmark-dashboard/)** (also live
+**See it: [the leaderboard](output/app/llm-benchmark-dashboard/)** (also live
 on its own at [llm-benchmark-dashboard-roan.vercel.app](https://llm-benchmark-dashboard-roan.vercel.app/), from
 [quirq-ai/llm-benchmark-dashboard](https://github.com/quirq-ai/llm-benchmark-dashboard)).
 
@@ -139,7 +139,7 @@ because the model accepts at most 131,072.
 
 | Format | File | Date | Notes |
 |---|---|---|---|
-| app | [output/app/llm-benchmark-dashboard/](output/app/llm-benchmark-dashboard/) | 2026-12-07 | Dashboard of every result for both models: a side-by-side comparison, then each model in detail (speed and wait by number of users, the server's queue over time, prompt length, 32K-token documents, the full table). |
+| app | [output/app/llm-benchmark-dashboard/](output/app/llm-benchmark-dashboard/) | 2026-12-08 | Leaderboard of every stored run, scored against the best on the board: use-case presets with adjustable weights and targets, per-model detail, side-by-side compare, all runs, and an interactive explanation of the tests and scores. |
 | onepager | [output/onepager/2026-12-07-qwen4-serving-capacity.md](output/onepager/2026-12-07-qwen4-serving-capacity.md) | 2026-12-07 | The answer in one page: speed, capacity, the cap and what it means for users. |
 | onepager | [output/onepager/2026-12-07-qwen4-vs-gpt-oss.md](output/onepager/2026-12-07-qwen4-vs-gpt-oss.md) | 2026-12-07 | Which model serves more people, which handles long documents, and when to use each. |
 | report | [output/report/2026-12-07-qwen4-serving-benchmark.md](output/report/2026-12-07-qwen4-serving-benchmark.md) | 2026-12-07 | Setup, method, every result, why the cap exists, limits and how to reproduce. Figure in [output/report/2026-12-07-qwen4-serving-benchmark/](output/report/2026-12-07-qwen4-serving-benchmark/). |

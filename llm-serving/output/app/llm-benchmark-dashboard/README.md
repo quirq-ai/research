@@ -1,27 +1,37 @@
 # llm-benchmark-dashboard
 
-A dashboard of every result in this topic, for both models: a side-by-side
-comparison, then one model in detail (a toggle switches between them): speed
-each person sees and total output by number of users, time to first token,
-the server's queue during the test, prompt length, 32K-token documents, and
-the full table.
+A leaderboard of every benchmark run in this topic. Each run is stored in
+`runs/<model>__<timestamp>/` (four summary CSVs and a `meta.json`) and scored
+against the best run on the board. The pages:
+
+- **Leaderboard:** models ranked overall or by category. Pick a use-case preset
+  (balanced, voice & live chat, support with documents, long-context analysis,
+  batch throughput), adjust the weights and targets, and plot any two categories.
+- **Model:** a per-metric score breakdown, the run's settings, and eight charts.
+- **Compare:** two models side by side, metric by metric, with overlaid charts.
+- **Runs:** every stored run, with its CSVs.
+- **How it works:** the tests, an interactive "follow one request" view, and
+  the scoring formulas with a worked example.
+
 It supports every finding in the topic [README](../../../README.md).
 
 This is a copy of
 [quirq-ai/llm-benchmark-dashboard](https://github.com/quirq-ai/llm-benchmark-dashboard),
 which also deploys on its own at
 https://llm-benchmark-dashboard-roan.vercel.app/. Change it there first, then copy `src/`,
-`data/` and `build.mjs` here.
+`runs/`, `test/` and `build.mjs` here. The scoring and how to add a run are explained in
+that repo's README.
 
 ## Requirements
 
-Node 22 (the hub's version). No npm dependencies; d3 7.9.0 is vendored in
+Node 22 (the hub's version). No npm dependencies. d3 7.9.0 is vendored in
 `vendor/` (ISC licence, `vendor/LICENSE-d3.txt`).
 
 ## Run
 
 ```bash
-npm run build     # writes dist/ with relative paths
+npm test          # scoring tests
+npm run build     # validates runs/ and writes dist/ with relative paths
 npm run dev       # builds, then serves dist/ on http://localhost:3000
 ```
 
@@ -30,8 +40,7 @@ topic lists it as a devDependency.
 
 ## What you should see
 
-The title "Two models on one RTX PRO 6000", a comparison table and four
-comparison charts, then the selected model's four headline figures (Qwen4:
-195, 39, 39, 1,517), eight charts and a table of the users test. Adding
-`#model=gpt-oss-120b` to the URL opens the gpt-oss view. The data is in
-`data/<model>/`, copied from each run's `summary/` folder.
+The title "Which open model serves best on one GPU?", four stat tiles (2
+models, 2 runs, 7,254 requests, 7 Dec 2026), and a ranked table. Under
+Balanced, Qwen4-35B-A3B is first at 88 and gpt-oss-120b second at 85. Choosing
+"Voice & live chat" puts gpt-oss-120b first (93 vs 77).
