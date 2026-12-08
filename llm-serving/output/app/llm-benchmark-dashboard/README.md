@@ -40,7 +40,9 @@ topic lists it as a devDependency.
 
 ## What you should see
 
-The title "Which open model serves best on one GPU?", four stat tiles (2
-models, 2 runs, 7,254 requests, 7 Dec 2026), and a ranked table. Under
-Balanced, Qwen4-35B-A3B is first at 88 and gpt-oss-120b second at 85. Choosing
-"Voice & live chat" puts gpt-oss-120b first (93 vs 77).
+The title "Which open model serves best on one GPU?", four stat tiles (8
+models, 10 runs, 94,635 requests, 8 Dec 2026), and a ranked table of eight
+models. Under Balanced, gpt-oss-20b is first at 90, PhoneLLM Mini Alpha 2
+second at 84 and Qwen3.5-4B third at 81; gpt-oss-120b is last at 59. Every
+preset puts gpt-oss-20b first. The users charts of the six smaller models go
+to 2,048 users; scores use only the steps every run has (up to 512 users).
